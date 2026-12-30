@@ -214,12 +214,12 @@ function Form({draft:q,set,close,hs,now,ask}){
     if(old&&key(L.freqNow(old))!==key(f)) fh=[...old.fh.filter(x=>x.from<now),{from:old.start>now?old.start:now,...f}];
     S.habit({id:q.id||"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,cat:q.cat.trim()||"Personal",time:q.time||"",dur:Math.min(1440,Math.max(0,+q.dur||0)),prio:q.prio,min:q.min,minText:q.min?q.minText.trim():"",start:q.start,fh,off:old?old.off:[],sample:!!old?.sample});
     close(); toast(old?"Cambios guardados":"Hábito creado"); };
-  const seg=(v,opts,fn)=>D("flex flex-wrap gap-1.5",opts.map(([a,t,l])=>h("button",{key:a,type:"button","aria-pressed":Array.isArray(v)?v.includes(a):v===a,"aria-label":l,className:"chip border-line",onClick:()=>fn(a)},t)));
+  const seg=(v,opts,fn,week)=>D(week?"grid grid-cols-7 gap-1.5 max-w-sm":"flex flex-wrap gap-1.5",opts.map(([a,t,l])=>h("button",{key:a,type:"button","aria-pressed":Array.isArray(v)?v.includes(a):v===a,"aria-label":l,className:"chip border-line"+(week?" px-0":""),onClick:()=>fn(a)},t)));
   return h(Modal,{close,title:old?"Editar hábito":"Nuevo hábito"},h("form",{onSubmit:save,className:"grid gap-4"},
     h("label",null,T("lab","Nombre"),h("input",{id:"f-name",className:"field",maxLength:80,value:q.name,autoFocus:!old,onChange:e=>up({name:e.target.value})})),
     D("",T("lab","Categoría"),seg(q.cat,cats.map(c=>[c,c]),c=>up({cat:c})),h("input",{id:"f-cat",className:"field mt-2",maxLength:40,"aria-label":"Otra categoría",placeholder:"O escribe otra categoría",value:cats.includes(q.cat)?"":q.cat,onChange:e=>up({cat:e.target.value})})),
-    D("grid grid-cols-2 gap-3",h("label",null,T("lab","Hora"),h("input",{id:"f-time",type:"time",className:"field",value:q.time,onChange:e=>up({time:e.target.value})})),h("label",null,T("lab","Duración (min)"),h("input",{id:"f-dur",type:"number",inputMode:"numeric",min:0,max:1440,className:"field",value:q.dur,onChange:e=>up({dur:e.target.value})}))),
-    D("",T("lab","Frecuencia"),seg(q.t,[["d","Días fijos"],["w","Veces por semana"]],t=>up({t})),D("mt-2",q.t==="d"?seg(q.days,L.DS.map((s,i)=>[i,s,L.DAYS[i]]),i=>up({days:q.days.includes(i)?q.days.filter(x=>x!==i):[...q.days,i]})):seg(q.n,[1,2,3,4,5,6,7].map(n=>[n,String(n),n+" veces por semana"]),n=>up({n}))),
+    D("grid grid-cols-[8.5rem_7rem] gap-4",h("label",{className:"min-w-0"},T("lab","Hora"),h("input",{id:"f-time",type:"time",className:"field",value:q.time,onChange:e=>up({time:e.target.value})})),h("label",{className:"min-w-0"},T("lab","Duración (min)"),h("input",{id:"f-dur",type:"number",inputMode:"numeric",min:0,max:1440,className:"field",value:q.dur,onChange:e=>up({dur:e.target.value})}))),
+    D("",T("lab","Frecuencia"),seg(q.t,[["d","Días fijos"],["w","Veces por semana"]],t=>up({t})),D("mt-2",q.t==="d"?seg(q.days,L.DS.map((s,i)=>[i,s,L.DAYS[i]]),i=>up({days:q.days.includes(i)?q.days.filter(x=>x!==i):[...q.days,i]}),1):seg(q.n,[1,2,3,4,5,6,7].map(n=>[n,String(n),n+" veces por semana"]),n=>up({n}),1)),
       old?h("p",{className:"text-sm text-dim mt-2"},"Si cambias la frecuencia, se aplica desde hoy y no altera tu historial."):null),
     D("",T("lab","Prioridad"),seg(q.prio,L.PRIO.map(p=>[p,p]),p=>up({prio:p}))),
     D("",h("label",{className:"flex items-center gap-3 min-h-11 cursor-pointer"},h("input",{id:"f-min",type:"checkbox",className:"size-5 accent-[#f2cb50]",checked:q.min,onChange:e=>up({min:e.target.checked})}),"Permitir mínimo viable"),
@@ -231,7 +231,7 @@ function Form({draft:q,set,close,hs,now,ask}){
 function Modal({title,close,children}){
   const ref=useRef();
   useEffect(()=>{ const d=ref.current; if(!d.open) d.showModal(); return ()=>d.open&&d.close(); },[]);
-  return h("dialog",{ref,"aria-label":title,onCancel:e=>{e.preventDefault();close();},onMouseDown:e=>e.target===ref.current&&close(),className:"m-auto w-[min(34rem,calc(100vw-1.5rem))] max-h-[92dvh] rounded-2xl bg-panel text-ink p-0 backdrop:bg-black/70"},D("p-5 overflow-y-auto",h("h2",{className:"text-2xl font-semibold mb-4"},title),children));
+  return h("dialog",{ref,"aria-label":title,onCancel:e=>{e.preventDefault();close();},onMouseDown:e=>e.target===ref.current&&close(),className:"m-auto w-[min(34rem,calc(100vw-1.5rem))] top-[env(safe-area-inset-top)] bottom-[env(safe-area-inset-bottom)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem)] rounded-2xl bg-panel text-ink p-0 backdrop:bg-black/70"},D("p-5 overflow-y-auto",h("h2",{className:"text-2xl font-semibold mb-4"},title),children));
 }
 
 /* ---------- Ajustes y datos ---------- */
